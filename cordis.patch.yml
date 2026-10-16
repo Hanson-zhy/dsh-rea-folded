@@ -1,45 +1,26 @@
 # dsh-rea — REA (Reverse Engineer Anything) as native DSH tools
 #
-# Configuration-only bundle: no Host/Client entry files. It inserts one row of
-# the official MCP client plugin and points it at the `rea --mcp` stdio server;
-# the model then sees mcp__rea__<tool>.
+# One row: the dsh-rea host plugin. It mounts the official MCP client
+# (@deepseek-ai/dsh-mcp-client) for the upstream `rea --mcp` stdio server, so
+# the model sees mcp__rea__<tool>, and owns the settings shown on this bundle's
+# page in the Plugins sidebar:
 #
-# ---------------------------------------------------------------------------
-# PORTABLE BY DEFAULT — this file carries no machine-specific path.
+#   ghidraInstallDir   Ghidra 12.1.x directory, passed as GHIDRA_INSTALL_DIR
+#   toolCallTimeoutMs  per-call timeout (default 300000)
 #
-#   Prerequisite: `rea` must be reachable from the PATH the harness sees.
-#                 (`npm i -g rea-agents` puts it there.)
+# Both are volatile: saving them on the Plugins page restarts the REA child
+# with the new values. To pin them by hand instead, override this row from
+# your profile's own cordis.patch.yml:
 #
-#   Cross-platform auto-detection:
-#     The `!!js` expression picks the right command form for the current OS:
-#       - Windows:  cmd.exe /c rea --mcp  (npm shim is a .cmd, needs a shell)
-#       - POSIX:    rea --mcp             (direct executable on PATH)
+#   - id: rea
+#     config:
+#       ghidraInstallDir: /Applications/ghidra_12.1.1_PUBLIC
 #
-#   Analysis engines: REA reads GHIDRA_INSTALL_DIR from its environment.
-#     - Option 1 (recommended): set it as an OS-level environment variable,
-#       then start/restart the harness so the MCP child inherits it.
-#     - Option 2: override the row from your profile's own cordis.patch.yml
-#       (see README → Configure).
-#     Without it, native analysis reports the engine as unavailable while every
-#     other REA capability keeps working. Static JavaScript/Electron and .NET
-#     analysis need no engine at all.
-#
-#   Only ONE row may use serverName: rea in a profile. To adapt this bundle for
-#   your machine without touching the upstream file, override `mcp-rea` from
-#   your profile's own cordis.patch.yml (id-targeted config override) — that
-#   file is never published.
-#
-#   Note on `--mcp` vs `mcp`: `rea --mcp` is the documented stdio-server flag.
-#   `rea mcp` (subcommand) also starts the server but is primarily the
-#   registration manager; both work, `--mcp` is the canonical form.
-# ---------------------------------------------------------------------------
+# Prerequisite: `rea` 6.3.0 or newer on the PATH the harness sees
+# (`npm i -g rea-agents@latest`). The command form is chosen per OS
+# (Windows: cmd.exe /c rea --mcp; POSIX: rea --mcp). A missing REA never
+# blocks harness startup.
 
 - insert:
-    - id: mcp-rea
-      name: '@deepseek-ai/dsh-mcp-client'
-      config:
-        serverName: rea
-        transport: stdio
-        command: !!js "process.platform === 'win32' ? 'cmd.exe' : 'rea'"
-        args: !!js "process.platform === 'win32' ? ['/c', 'rea', '--mcp'] : ['--mcp']"
-        failOnStartupError: false
+    - id: rea
+      name: dsh-rea

@@ -7,18 +7,18 @@
 
 ## 这是什么
 
-一个**纯配置型 Cordis bundle**。`package.json` 声明 `dsh.bundle.patch`，该 patch 插入一行官方
-MCP 客户端插件（`@deepseek-ai/dsh-mcp-client`），指向本机已安装的 `rea --mcp` stdio server。
-本包不含任何分析代码。
+一个小型 DSH bundle。它只有一行 `rea`：挂载官方 MCP 客户端插件（`@deepseek-ai/dsh-mcp-client`），
+连接本机已安装的 `rea --mcp` stdio server；并在侧边栏**插件**页面提供一个页面，包含环境检查、
+示例提问和设置。本包不含任何分析代码。
 
-> **第三方适配器。** 本仓库不属于 REA，不分发任何 REA 代码，也非 REA 作者维护。它只组合一行配置。
+> **第三方适配器。** 本仓库不属于 REA，不分发任何 REA 代码，也非 REA 作者维护。它负责连接 REA 并提供设置页面。
 > 上游：[github.com/morluto/rea](https://github.com/morluto/rea)（MIT）·
 > [文档](https://github.com/morluto/rea#可以分析什么) ·
 > [rea.tools](https://rea.tools/) · npm 包 `rea-agents`。
 > REA 自身的问题去它的 tracker；**本插件的问题**去
 > [本仓库 issues](https://github.com/dushudou/dsh-rea/issues)。
 
-**它只做一件事：** 注册 `mcp__rea__*` 工具，并自动检测跨平台启动方式。
+**它提供：** 注册 `mcp__rea__*` 工具并自动选择跨平台启动方式；在插件页面告诉你还缺什么、怎么修复。
 
 ## 能做什么 / 不能做什么
 
@@ -75,31 +75,37 @@ dsh plugin --profile <profile> add dsh-rea
 
 也可以在 DSH Web 侧边栏的**插件**页面安装 `dsh-rea`。
 
-## 配置 — 通常无需配置
+## 设置与配置——在插件页面完成
 
-shipped patch 不含机器特定路径，自动检测操作系统。
+打开 DSH Web 侧边栏的**插件**，选择 **REA 逆向分析**。页面分三部分：
 
-唯一的可选项是分析引擎。REA 从环境读取 `GHIDRA_INSTALL_DIR`，所以要么：
+1. **环境检查**——REA 命令行工具及版本（需 6.3.0+）、`mcp__rea__*` 工具是否已加载、Ghidra（可选）、
+   Java（Ghidra 需要）。需要处理的项会说明原因并给出修复命令，可一键复制；点**重新检查**再检测一次。
+2. **试一试**——可以直接贴进对话的示例提问。
+3. **设置**——保存到你的 profile，REA 会立即用新设置重启：
 
-1. 设为**系统级环境变量**并（重新）启动 harness，或
-2. 仅为 MCP 子进程固定——从你 profile 的 `cordis.patch.yml` 覆盖该行：
+| 设置 | 默认值 | 说明 |
+|---|---|---|
+| Ghidra 安装目录（`ghidraInstallDir`） | 空 | 作为 `GHIDRA_INSTALL_DIR` 传给 REA；留空则沿用环境变量。 |
+| 单次工具调用超时（`toolCallTimeoutMs`） | `300000` | 反编译大型程序可能需要几分钟。 |
+
+没有 Ghidra 时，JavaScript / Electron 和 .NET 分析照常可用；原生程序（exe / ELF / Mach-O）需要
+Ghidra **12.1.x** 和 **JDK 21+**。
+
+也可以在 profile 的 `cordis.patch.yml` 里手动固定设置：
 
 ```yaml
-- id: mcp-rea
+- id: rea
   config:
-    env:
-      GHIDRA_INSTALL_DIR: '<你的 Ghidra 12.1.x 目录>'
+    ghidraInstallDir: /Applications/ghidra_12.1.1_PUBLIC
 ```
-
-profile 级覆盖是机器本地的，不会被发布。
-
-一个 profile 中只能有一行使用 `serverName: rea`。
 
 ## 验证
 
-请求一个 `mcp__rea__*` 调用——`binary_session` 报告引擎检查
-（`configuration` / `installation` / `headless` / `native_decompiler` / `java`），应全部
-`ok: true`。然后 `open_binary` 打开 PE/ELF，`binary_overview`，`procedure_pseudo_code`。
+环境检查里 REA 命令行工具和工具加载两项显示为绿色。然后在对话里试一句，例如
+"用 REA 分析 /Applications/Visual Studio Code.app 这个 Electron 应用"。配置了 Ghidra 后，
+`binary_session` 会报告引擎检查（`configuration` / `installation` / `headless` /
+`native_decompiler` / `java`），应全部 `ok: true`。
 
 ## 范围和注意事项
 

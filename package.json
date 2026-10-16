@@ -1,9 +1,18 @@
 {
   "name": "dsh-rea",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Registers the upstream REA (Reverse Engineer Anything) MCP server into DeepSeek Harness as mcp__rea__* tools — a third-party adapter, analysis is upstream's. · 把上游 REA 的 MCP 服务接入 DeepSeek Harness，提供 mcp__rea__* 工具（第三方适配，分析能力属上游）。",
   "icon": "./icon.svg",
   "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon.svg": "./icon.svg",
+    "./package.json": "./package.json"
+  },
   "license": "MIT",
   "author": "tudamu",
   "homepage": "https://github.com/dushudou/dsh-rea",
@@ -29,6 +38,8 @@
     "binary-analysis"
   ],
   "files": [
+    "lib",
+    "client",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -38,14 +49,23 @@
     "CHANGELOG.md"
   ],
   "dsh": {
+    "client": {
+      "inject": [],
+      "platform": "web"
+    },
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": ">=0.2.0-rc.0 <0.3.0"
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.0-rc.0 <0.3.0",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.2.0-rc.0 <0.3.0",
+    "@deepseek-ai/schemastery": "^3.18.0"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] — 2026-10-16
+
+### Added
+
+- **Plugins page** for the bundle: a setup check (REA CLI version, loaded tools, Ghidra, Java) with the
+  reason and a copyable fix command for each problem, example prompts, and settings.
+- Settings `ghidraInstallDir` (passed to REA as `GHIDRA_INSTALL_DIR`) and `toolCallTimeoutMs`
+  (default 300000). They are volatile: saving restarts the REA child with the new values, without
+  restarting the harness.
+- A `rea/status` Remote namespace that the page reads; all probes are local.
+
+### Changed
+
+- The bundle row is now `rea` (the dsh-rea host plugin), which mounts `@deepseek-ai/dsh-mcp-client` for
+  `rea --mcp`. Profiles that overrode the old `mcp-rea` row should move the setting to the page or to
+  `- id: rea` (`ghidraInstallDir`).
+- Default tool-call timeout raised from 60 s to 5 minutes for long decompilations.
+
 ## [1.1.0] — 2026-10-16
 
 ### Changed

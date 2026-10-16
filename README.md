@@ -9,12 +9,13 @@ Brings the upstream **[REA — Reverse Engineer Anything](https://github.com/mor
 
 ## What this is
 
-A **configuration-only Cordis bundle**. `package.json` declares `dsh.bundle.patch`, and that patch inserts
-one row of the official MCP client plugin (`@deepseek-ai/dsh-mcp-client`) pointing at the `rea --mcp` stdio
-server already installed on your machine. There is no analysis code here.
+A small DSH bundle. Its one row, `rea`, mounts the official MCP client plugin
+(`@deepseek-ai/dsh-mcp-client`) for the `rea --mcp` stdio server already installed on your machine, and adds
+a page to the **Plugins** sidebar with a setup check, example prompts, and settings. There is no analysis
+code here.
 
 > **Third-party adapter.** This repository is not part of REA, ships none of REA's code, and is not
-> maintained by REA's authors. It composes one configuration row.
+> maintained by REA's authors. It connects REA and adds a setup page.
 > Upstream: [github.com/morluto/rea](https://github.com/morluto/rea) (MIT) ·
 > [docs](https://github.com/morluto/rea#what-you-can-analyze) ·
 > [中文文档](https://github.com/morluto/rea/blob/main/README_zh.md#可以分析什么) ·
@@ -22,8 +23,8 @@ server already installed on your machine. There is no analysis code here.
 > REA's own problems go to its tracker; **this plugin's** problems go to
 > [this repository's issues](https://github.com/dushudou/dsh-rea/issues).
 
-**It adds exactly one thing:** the tool registration under the `mcp__rea__*` names, with cross-platform
-auto-detection of the correct command form.
+**It adds:** the `mcp__rea__*` tool registration with cross-platform auto-detection of the command form,
+and a Plugins-page guide that tells you what is missing and how to fix it.
 
 ## What it can and cannot do
 
@@ -85,32 +86,38 @@ dsh plugin --profile <profile> add dsh-rea
 
 Or install `dsh-rea` from the **Plugins** page in the DSH Web sidebar.
 
-## Configure — usually nothing
+## Set up and configure — on the Plugins page
 
-The shipped row carries **no machine-specific path** and auto-detects the OS.
+Open **Plugins** in the DSH Web sidebar and select **REA reverse engineering**. The page has three parts:
 
-The only optional piece is the analysis engine. REA reads `GHIDRA_INSTALL_DIR` from its environment, so
-either:
+1. **Setup check** — the REA CLI and its version (6.3.0+), whether the `mcp__rea__*` tools are loaded,
+   Ghidra (optional), and Java (needed by Ghidra). Each item that needs attention says why and gives the
+   command to fix it, with a copy button. **Check again** re-runs it.
+2. **Try it** — example prompts to paste into a chat.
+3. **Settings** — saved into your profile; REA restarts with the new values right away:
 
-1. set it as an **OS-level environment variable** and (re)start the harness, or
-2. pin it for the MCP child only — override the row from your own profile's `cordis.patch.yml`:
+| Setting | Default | Meaning |
+|---|---|---|
+| Ghidra install directory (`ghidraInstallDir`) | empty | Passed to REA as `GHIDRA_INSTALL_DIR`. Empty: inherit the environment variable. |
+| Timeout per tool call (`toolCallTimeoutMs`) | `300000` | Decompiling a large program can take minutes. |
+
+Without Ghidra, JavaScript / Electron and .NET analysis still work; native binaries (exe / ELF / Mach-O)
+need Ghidra **12.1.x** and **JDK 21+**.
+
+To pin the settings by hand instead, override the row in your profile's `cordis.patch.yml`:
 
 ```yaml
-- id: mcp-rea
+- id: rea
   config:
-    env:
-      GHIDRA_INSTALL_DIR: '<your Ghidra 12.1.x directory>'
+    ghidraInstallDir: /Applications/ghidra_12.1.1_PUBLIC
 ```
-
-A profile-level override is machine-local and never published.
-
-Only one row may use `serverName: rea` in a profile.
 
 ## Verify
 
-Ask for a `mcp__rea__*` call — `binary_session` reports the engine checks
-(`configuration` / `installation` / `headless` / `native_decompiler` / `java`), all of which should be
-`ok: true`. Then `open_binary` a PE/ELF, `binary_overview`, and `procedure_pseudo_code`.
+The setup check shows green for the REA CLI and the loaded tools. Then ask in a chat, for example
+"Use REA to analyze the Electron app /Applications/Visual Studio Code.app". With Ghidra configured,
+`binary_session` reports the engine checks (`configuration` / `installation` / `headless` /
+`native_decompiler` / `java`), all of which should be `ok: true`.
 
 ## Scope and caveats
 
