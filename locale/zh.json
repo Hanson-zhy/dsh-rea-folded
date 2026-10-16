@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "REA 逆向分析",
+    "description": "接入 REA（Reverse Engineer Anything）MCP 服务，提供 mcp__rea__* 工具：分析二进制、APK、JavaScript/Electron 与 .NET。需要 rea-agents 6.3 及以上。"
+  }
+}

@@ -56,20 +56,24 @@ startup form documented in `rea --help`.
 
 | Component | Version |
 |---|---|
-| REA (`rea-agents`) | **6.5.0** |
-| DeepSeek Harness | desktop runtime with bundled dsh CLI |
-| `@deepseek-ai/dsh-mcp-client` (row provider) | bundled by the harness |
+| REA (`rea-agents`) | **6.5.0** (6.3.0 or newer required) |
+| DeepSeek Harness | `0.2.1-alpha.5` (npm CLI) |
+| `@deepseek-ai/dsh-mcp-client` (row provider) | `0.2.1-alpha.5`, bundled by the harness |
 | Node.js | 22.19+ / 24.11+ / 26+ (REA engine requirement) |
 
 The shipped row was exercised live: `rea --mcp` answered the MCP `initialize` handshake and returned
-`serverInfo: { name: "rea", version: "6.5.0" }` with the full tool catalog.
+`serverInfo: { name: "rea", version: "6.5.0" }` with 207 tools. Every `pattern` in their input schemas
+(600, 45 distinct) compiles under the Rust `regex` engine, the check strict providers such as DeepSeek's
+native model apply.
 
 ## Install
 
 **Prerequisites**
 
 - Node.js on a version REA accepts (`^22.19.0 || ^24.11.0 || >=26.0.0`).
-- The REA CLI installed globally: `npm i -g rea-agents`.
+- The REA CLI installed globally, **version 6.3.0 or newer**: `npm i -g rea-agents@latest`.
+  Older releases advertise a tool schema with a `\0` regex escape that DeepSeek's native model rejects, so
+  every turn fails while REA is connected (see [Troubleshooting](#troubleshooting)).
 - For native analysis, Ghidra **12.1.x** (Hopper / IDA are alternatives under their own licences).
   Static JavaScript/Electron and .NET analysis need no engine at all.
 
@@ -78,6 +82,8 @@ The shipped row was exercised live: `rea --mcp` answered the MCP `initialize` ha
 ```
 dsh plugin --profile <profile> add dsh-rea
 ```
+
+Or install `dsh-rea` from the **Plugins** page in the DSH Web sidebar.
 
 ## Configure — usually nothing
 
@@ -108,22 +114,43 @@ Ask for a `mcp__rea__*` call — `binary_session` reports the engine checks
 
 ## Scope and caveats
 
-REA exposes 170+ tools at 6.5.0, so every session's tool list grows; the row sets
+REA exposes 207 tools at 6.5.0, so every session's tool list grows noticeably (disable the bundle on the
+Plugins page when you do not need it); the row sets
 `failOnStartupError: false` so a missing REA never blocks harness startup. Some REA tools launch processes,
 write files and access the network — DSH's permission policy applies. Analyse only artifacts you are
 authorized to inspect.
 
 ## Updating — two independent things, both manual
 
-- **This plugin** never updates itself. Installed from npm? Update it with `npm i -g dsh-rea@latest` and
-  reinstall the bundle. Updating REA below does **not** update this plugin, and updating this plugin does
-  not touch REA.
-- **Upstream REA**: `npm i -g rea-agents@latest`. Its `bin` entry (`scripts/rea.mjs`) is stable across
-  releases, so this needs no change here.
+- **This plugin** never updates itself: `dsh plugin --profile <profile> add dsh-rea@latest` (or the
+  Plugins page). Updating REA below does **not** update this plugin, and updating this plugin does not
+  touch REA.
+- **Upstream REA**: `npm i -g rea-agents@latest`, then restart the harness so the MCP child respawns on the
+  new binary. Its `bin` entry (`scripts/rea.mjs`) is stable across releases, so this needs no change here.
 - **Ghidra** is version-gated by REA (12.1.x today): update REA first, then check that it accepts a newer
   Ghidra.
 - **DeepSeek Harness**: a harness upgrade may change the MCP client's config schema — inspect the row with
   `Config.listConfigs name=@deepseek-ai/dsh-mcp-client` and adjust the field names.
+
+## Troubleshooting
+
+**`Invalid schema for function 'mcp__rea__capture_process_scenario': "^[^=\\0]+$" is not a "regex"`**
+(or any `mcp__rea__*` schema error) — the installed REA is older than 6.3.0. Its schemas use regex syntax
+that DeepSeek's native model rejects, and the provider refuses the whole request. Fixed upstream in
+[morluto/rea#1329](https://github.com/morluto/rea/issues/1329):
+
+```
+npm i -g rea-agents@latest
+rea --version        # 6.3.0 or newer
+```
+
+Then restart the harness.
+
+**No `mcp__rea__*` tools appear** — `rea` is not on the PATH the harness sees (`which rea`), or REA failed
+to start; the row's `failOnStartupError: false` keeps the harness running and logs the error.
+
+**The bundle is skipped at startup** — this release declares a `@deepseek-ai/dsh-mcp-client` peer range
+(`0.2.x`). A harness outside it may have changed the MCP client's config schema; update this plugin.
 
 ## License
 

@@ -47,20 +47,23 @@ shipped patch 使用 `!!js` 表达式在运行时选择正确的命令形式：
 
 | 组件 | 版本 |
 |---|---|
-| REA (`rea-agents`) | **6.5.0** |
-| DeepSeek Harness | desktop runtime with bundled dsh CLI |
-| `@deepseek-ai/dsh-mcp-client` | harness 自带 |
+| REA (`rea-agents`) | **6.5.0**（需要 6.3.0 或更高） |
+| DeepSeek Harness | `0.2.1-alpha.5`（npm CLI） |
+| `@deepseek-ai/dsh-mcp-client` | `0.2.1-alpha.5`，harness 自带 |
 | Node.js | 22.19+ / 24.11+ / 26+（REA 引擎要求） |
 
 shipped row 已实测：`rea --mcp` 响应了 MCP `initialize` 握手并返回
-`serverInfo: { name: "rea", version: "6.5.0" }` 及完整工具目录。
+`serverInfo: { name: "rea", version: "6.5.0" }` 及 207 个工具。其输入 schema 中的全部 `pattern`
+（600 个，去重后 45 个）都能被 Rust `regex` 引擎编译——DeepSeek 原生模型等严格接口做的就是这项校验。
 
 ## 安装
 
 **前置条件**
 
 - REA 接受的 Node.js 版本（`^22.19.0 || ^24.11.0 || >=26.0.0`）。
-- 全局安装 REA CLI：`npm i -g rea-agents`。
+- 全局安装 REA CLI，**需要 6.3.0 或更高版本**：`npm i -g rea-agents@latest`。
+  更早的版本在工具 schema 里使用了 `\0` 正则转义，DeepSeek 原生模型不接受，REA 连接期间每一轮
+  都会失败（见[常见问题](#常见问题)）。
 - 原生分析需要 Ghidra **12.1.x**（Hopper / IDA 为替代方案，需各自授权）。
   静态 JavaScript/Electron 和 .NET 分析无需引擎。
 
@@ -69,6 +72,8 @@ shipped row 已实测：`rea --mcp` 响应了 MCP `initialize` 握手并返回
 ```
 dsh plugin --profile <profile> add dsh-rea
 ```
+
+也可以在 DSH Web 侧边栏的**插件**页面安装 `dsh-rea`。
 
 ## 配置 — 通常无需配置
 
@@ -98,19 +103,39 @@ profile 级覆盖是机器本地的，不会被发布。
 
 ## 范围和注意事项
 
-REA 6.5.0 暴露 170+ 工具，所以每个会话的工具列表会增长；该行设置
+REA 6.5.0 暴露 207 个工具，每个会话的工具列表会明显变长（不需要时可在插件页面禁用本 bundle）；该行设置
 `failOnStartupError: false`，这样 REA 缺失不会阻止 harness 启动。部分 REA 工具会启动进程、
 写文件和访问网络——DSH 的权限策略会介入。只分析你有权检查的制品。
 
 ## 更新 — 两件独立的事，都是手动
 
-- **本插件**不会自我更新。从 npm 安装？用 `npm i -g dsh-rea@latest` 更新后重新安装 bundle。
+- **本插件**不会自我更新：`dsh plugin --profile <profile> add dsh-rea@latest`（或在插件页面更新）。
   下面更新 REA **不会**更新本插件，更新本插件也不会碰 REA。
-- **上游 REA**：`npm i -g rea-agents@latest`。其 `bin`（`scripts/rea.mjs`）跨版本稳定，
-  此处无需改动。
+- **上游 REA**：`npm i -g rea-agents@latest`，然后重启 harness，让 MCP 子进程用新版本重新启动。
+  其 `bin`（`scripts/rea.mjs`）跨版本稳定，此处无需改动。
 - **Ghidra** 由 REA 版本门控（当前 12.1.x）：先更新 REA，再检查它是否接受更新的 Ghidra。
 - **DeepSeek Harness**：harness 升级可能改变 MCP client 的 config schema——用
   `Config.listConfigs name=@deepseek-ai/dsh-mcp-client` 检查该行并调整字段名。
+
+## 常见问题
+
+**`Invalid schema for function 'mcp__rea__capture_process_scenario': "^[^=\\0]+$" is not a "regex"`**
+（或任何 `mcp__rea__*` 的 schema 报错）——已安装的 REA 低于 6.3.0。它的 schema 使用了 DeepSeek
+原生模型不接受的正则写法，接口会拒绝整个请求。上游已在
+[morluto/rea#1329](https://github.com/morluto/rea/issues/1329) 修复：
+
+```
+npm i -g rea-agents@latest
+rea --version        # 6.3.0 或更高
+```
+
+然后重启 harness。
+
+**看不到 `mcp__rea__*` 工具**——harness 的 PATH 里找不到 `rea`（`which rea`），或 REA 启动失败；
+该行设置了 `failOnStartupError: false`，harness 会继续运行并记录错误。
+
+**启动时本 bundle 被跳过**——本版本声明了 `@deepseek-ai/dsh-mcp-client` 的 peer 版本范围（`0.2.x`）。
+超出该范围的 harness 可能改变了 MCP client 的配置格式，请更新本插件。
 
 ## 许可证
 

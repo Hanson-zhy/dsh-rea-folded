@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — 2026-10-16
+
+### Changed
+
+- Requires `rea-agents` **6.3.0 or newer**. Older REA releases advertise a tool schema with a `\0` regex
+  escape that DeepSeek's native model rejects (`Invalid schema for function
+  'mcp__rea__capture_process_scenario'`), failing every turn while REA is connected
+  ([morluto/rea#1329](https://github.com/morluto/rea/issues/1329)). Verified with REA 6.5.0: 207 tools, all
+  600 input-schema patterns compile under the Rust `regex` engine.
+- Declares a `@deepseek-ai/dsh-mcp-client` peer range (`>=0.2.0-rc.0 <0.3.0`), so DSH refuses the bundle
+  on a harness whose MCP client config schema may differ instead of loading a row that silently fails.
+- Update instructions use `dsh plugin … add dsh-rea@latest` instead of `npm i -g`; REA updates now say to
+  restart the harness.
+
+### Added
+
+- DSH display metadata: `locale/en.json`, `locale/zh.json`, and `icon.svg` for the Plugins page.
+- Troubleshooting section (schema errors, missing tools, skipped bundle).
+
 ## [1.0.0] — 2026-10-14
 
 ### Added
