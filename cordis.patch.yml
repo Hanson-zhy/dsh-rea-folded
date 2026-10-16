@@ -1,0 +1,45 @@
+# dsh-rea — REA (Reverse Engineer Anything) as native DSH tools
+#
+# Configuration-only bundle: no Host/Client entry files. It inserts one row of
+# the official MCP client plugin and points it at the `rea --mcp` stdio server;
+# the model then sees mcp__rea__<tool>.
+#
+# ---------------------------------------------------------------------------
+# PORTABLE BY DEFAULT — this file carries no machine-specific path.
+#
+#   Prerequisite: `rea` must be reachable from the PATH the harness sees.
+#                 (`npm i -g rea-agents` puts it there.)
+#
+#   Cross-platform auto-detection:
+#     The `!!js` expression picks the right command form for the current OS:
+#       - Windows:  cmd.exe /c rea --mcp  (npm shim is a .cmd, needs a shell)
+#       - POSIX:    rea --mcp             (direct executable on PATH)
+#
+#   Analysis engines: REA reads GHIDRA_INSTALL_DIR from its environment.
+#     - Option 1 (recommended): set it as an OS-level environment variable,
+#       then start/restart the harness so the MCP child inherits it.
+#     - Option 2: override the row from your profile's own cordis.patch.yml
+#       (see README → Configure).
+#     Without it, native analysis reports the engine as unavailable while every
+#     other REA capability keeps working. Static JavaScript/Electron and .NET
+#     analysis need no engine at all.
+#
+#   Only ONE row may use serverName: rea in a profile. To adapt this bundle for
+#   your machine without touching the upstream file, override `mcp-rea` from
+#   your profile's own cordis.patch.yml (id-targeted config override) — that
+#   file is never published.
+#
+#   Note on `--mcp` vs `mcp`: `rea --mcp` is the documented stdio-server flag.
+#   `rea mcp` (subcommand) also starts the server but is primarily the
+#   registration manager; both work, `--mcp` is the canonical form.
+# ---------------------------------------------------------------------------
+
+- insert:
+    - id: mcp-rea
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: rea
+        transport: stdio
+        command: !!js "process.platform === 'win32' ? 'cmd.exe' : 'rea'"
+        args: !!js "process.platform === 'win32' ? ['/c', 'rea', '--mcp'] : ['--mcp']"
+        failOnStartupError: false

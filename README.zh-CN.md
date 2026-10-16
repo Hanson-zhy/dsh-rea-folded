@@ -1,0 +1,118 @@
+# dsh-rea
+
+[![npm version](https://img.shields.io/npm/v/dsh-rea?style=flat-square&color=cb3837)](https://www.npmjs.com/package/dsh-rea)
+
+把上游 **[REA — Reverse Engineer Anything](https://github.com/morluto/rea)** 的 MCP 服务接入
+**DeepSeek Harness**（dsh），其工具在会话中以 `mcp__rea__*` 的形式出现。
+
+## 这是什么
+
+一个**纯配置型 Cordis bundle**。`package.json` 声明 `dsh.bundle.patch`，该 patch 插入一行官方
+MCP 客户端插件（`@deepseek-ai/dsh-mcp-client`），指向本机已安装的 `rea --mcp` stdio server。
+本包不含任何分析代码。
+
+> **第三方适配器。** 本仓库不属于 REA，不分发任何 REA 代码，也非 REA 作者维护。它只组合一行配置。
+> 上游：[github.com/morluto/rea](https://github.com/morluto/rea)（MIT）·
+> [文档](https://github.com/morluto/rea#可以分析什么) ·
+> [rea.tools](https://rea.tools/) · npm 包 `rea-agents`。
+> REA 自身的问题去它的 tracker；**本插件的问题**去
+> [本仓库 issues](https://github.com/dushudou/dsh-rea/issues)。
+
+**它只做一件事：** 注册 `mcp__rea__*` 工具，并自动检测跨平台启动方式。
+
+## 能做什么 / 不能做什么
+
+分析能力属于上游；本节仅复述上游自身的约定，以设定期望。
+
+- **无法恢复完整源码。** 对原生二进制上游返回*伪代码和汇编*，Android APK 返回*反编译方法*，
+  JEB 返回*伪代码*，JavaScript/Electron 返回*模块及其关系*。上游工具约定声明伪代码"是反编译器
+  输出，非原始源码，且与其他提供商的输出非文本等价"。
+- 实际不可恢复：原始标识符名、类型、注释、宏和模板展开、构建脚本和资源。优化（内联、重排）、
+  符号剥离、混淆、加壳和虚拟机保护只会让输出更差。
+- 每个结果都带有**置信度和限制说明**（`observed` / `derived` / `inferred`，加显式限制列表）。
+  将它们视为证据，永远不要当作恢复的源码。
+- 适用场景：理解行为、定位实现、互操作和兼容性重实现、安全审查、迁移参考。要获取实际源码，
+  请走合法途径——上游仓库、厂商授权或厂商自有 SDK。
+
+## 跨平台自动检测
+
+shipped patch 使用 `!!js` 表达式在运行时选择正确的命令形式：
+
+- **Windows**：`cmd.exe /c rea --mcp` — npm shim 是 `.cmd` 文件，需要 shell。
+- **macOS / Linux**：`rea --mcp` — npm shim 是 PATH 上的直接可执行文件。
+
+跨平台无需手动编辑。`--mcp` 标志是 `rea --help` 中文档标注的 stdio server 启动方式。
+
+## 验证环境
+
+| 组件 | 版本 |
+|---|---|
+| REA (`rea-agents`) | **6.5.0** |
+| DeepSeek Harness | desktop runtime with bundled dsh CLI |
+| `@deepseek-ai/dsh-mcp-client` | harness 自带 |
+| Node.js | 22.19+ / 24.11+ / 26+（REA 引擎要求） |
+
+shipped row 已实测：`rea --mcp` 响应了 MCP `initialize` 握手并返回
+`serverInfo: { name: "rea", version: "6.5.0" }` 及完整工具目录。
+
+## 安装
+
+**前置条件**
+
+- REA 接受的 Node.js 版本（`^22.19.0 || ^24.11.0 || >=26.0.0`）。
+- 全局安装 REA CLI：`npm i -g rea-agents`。
+- 原生分析需要 Ghidra **12.1.x**（Hopper / IDA 为替代方案，需各自授权）。
+  静态 JavaScript/Electron 和 .NET 分析无需引擎。
+
+**插件**
+
+```
+dsh plugin --profile <profile> add dsh-rea
+```
+
+## 配置 — 通常无需配置
+
+shipped patch 不含机器特定路径，自动检测操作系统。
+
+唯一的可选项是分析引擎。REA 从环境读取 `GHIDRA_INSTALL_DIR`，所以要么：
+
+1. 设为**系统级环境变量**并（重新）启动 harness，或
+2. 仅为 MCP 子进程固定——从你 profile 的 `cordis.patch.yml` 覆盖该行：
+
+```yaml
+- id: mcp-rea
+  config:
+    env:
+      GHIDRA_INSTALL_DIR: '<你的 Ghidra 12.1.x 目录>'
+```
+
+profile 级覆盖是机器本地的，不会被发布。
+
+一个 profile 中只能有一行使用 `serverName: rea`。
+
+## 验证
+
+请求一个 `mcp__rea__*` 调用——`binary_session` 报告引擎检查
+（`configuration` / `installation` / `headless` / `native_decompiler` / `java`），应全部
+`ok: true`。然后 `open_binary` 打开 PE/ELF，`binary_overview`，`procedure_pseudo_code`。
+
+## 范围和注意事项
+
+REA 6.5.0 暴露 170+ 工具，所以每个会话的工具列表会增长；该行设置
+`failOnStartupError: false`，这样 REA 缺失不会阻止 harness 启动。部分 REA 工具会启动进程、
+写文件和访问网络——DSH 的权限策略会介入。只分析你有权检查的制品。
+
+## 更新 — 两件独立的事，都是手动
+
+- **本插件**不会自我更新。从 npm 安装？用 `npm i -g dsh-rea@latest` 更新后重新安装 bundle。
+  下面更新 REA **不会**更新本插件，更新本插件也不会碰 REA。
+- **上游 REA**：`npm i -g rea-agents@latest`。其 `bin`（`scripts/rea.mjs`）跨版本稳定，
+  此处无需改动。
+- **Ghidra** 由 REA 版本门控（当前 12.1.x）：先更新 REA，再检查它是否接受更新的 Ghidra。
+- **DeepSeek Harness**：harness 升级可能改变 MCP client 的 config schema——用
+  `Config.listConfigs name=@deepseek-ai/dsh-mcp-client` 检查该行并调整字段名。
+
+## 许可证
+
+MIT（本适配器）。REA 为 MIT，版权归其作者；Ghidra 为 Apache-2.0，版权归 NSA。此处不分发任何
+上游代码。

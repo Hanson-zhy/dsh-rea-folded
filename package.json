@@ -1,0 +1,42 @@
+{
+  "name": "dsh-rea",
+  "version": "1.0.0",
+  "description": "Registers the upstream REA (Reverse Engineer Anything) MCP server into DeepSeek Harness as mcp__rea__* tools — a third-party adapter, analysis is upstream's. · 把上游 REA 的 MCP 服务接入 DeepSeek Harness，提供 mcp__rea__* 工具（第三方适配，分析能力属上游）。",
+  "type": "module",
+  "license": "MIT",
+  "author": "tudamu",
+  "homepage": "https://github.com/dushudou/dsh-rea",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dushudou/dsh-rea.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dushudou/dsh-rea/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "cordis-plugin",
+    "bundle",
+    "mcp",
+    "rea",
+    "reverse-engineering",
+    "ghidra",
+    "binary-analysis"
+  ],
+  "files": [
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
