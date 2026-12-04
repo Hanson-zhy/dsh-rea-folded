@@ -1,7 +1,7 @@
 {
-  "name": "dsh-rea",
-  "version": "1.2.0",
-  "description": "Registers the upstream REA (Reverse Engineer Anything) MCP server into DeepSeek Harness as mcp__rea__* tools — a third-party adapter, analysis is upstream's. · 把上游 REA 的 MCP 服务接入 DeepSeek Harness，提供 mcp__rea__* 工具（第三方适配，分析能力属上游）。",
+  "name": "dsh-rea-folded",
+  "version": "1.2.0-fold.1",
+  "description": "Fold REA (Reverse Engineer Anything)'s 207 MCP tools into two native DeepSeek Harness tools — rea_tools to browse the catalog and fetch a schema, rea_call to run one — keeping the original plugin's settings page; the ~3.1 MB flat tool schema no longer rides in every request. A fork of dsh-rea. · 把 REA 的 207 个 MCP 工具折叠成两个 DSH 原生工具（rea_tools 浏览目录/取 schema，rea_call 执行），保留原插件的设置页；约 3.1 MB 的平铺工具 schema 不再随每次请求上传。dsh-rea 的分叉。",
   "icon": "./icon.svg",
   "type": "module",
   "main": "./lib/index.js",
@@ -15,13 +15,13 @@
   },
   "license": "MIT",
   "author": "tudamu",
-  "homepage": "https://github.com/dushudou/dsh-rea",
+  "homepage": "https://github.com/Hanson-zhy/dsh-rea-folded",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dushudou/dsh-rea.git"
+    "url": "git+https://github.com/Hanson-zhy/dsh-rea-folded.git"
   },
   "bugs": {
-    "url": "https://github.com/dushudou/dsh-rea/issues"
+    "url": "https://github.com/Hanson-zhy/dsh-rea-folded/issues"
   },
   "keywords": [
     "deepseek",
@@ -31,11 +31,11 @@
     "cordis",
     "cordis-plugin",
     "bundle",
-    "mcp",
     "rea",
     "reverse-engineering",
     "ghidra",
-    "binary-analysis"
+    "binary-analysis",
+    "folded"
   ],
   "files": [
     "lib",
@@ -46,7 +46,8 @@
     "README.md",
     "README.zh-CN.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "rea-client.js"
   ],
   "dsh": {
     "client": {
@@ -58,7 +59,6 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": ">=0.2.0-rc.0 <0.3.0",
     "@deepseek-ai/dsh-typert-protocol": ">=0.2.0-rc.0 <0.3.0",
     "@deepseek-ai/schemastery": "^3.18.0"
   },

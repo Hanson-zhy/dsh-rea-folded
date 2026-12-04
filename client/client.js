@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-	id: "dsh-rea",
+	id: "dsh-rea-folded",
 	factory: (require) => {
 		var module = { exports: {} };
 		var exports = module.exports;
@@ -41,12 +41,12 @@ window.__ModuleLoader__.load({
 .dshr-field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
 .dshr-input{height:32px;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-md,8px);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
 `;
-		const STYLE_ID = "dsh-rea/plugin-page.css";
+		const STYLE_ID = "dsh-rea-folded/plugin-page.css";
 		if (typeof document !== "undefined") {
 			let tag = document.querySelector("style[data-plugin-css=" + JSON.stringify(STYLE_ID) + "]");
 			if (tag === null) {
 				tag = document.createElement("style");
-				tag.dataset.plugin = "dsh-rea";
+				tag.dataset.plugin = "dsh-rea-folded";
 				tag.dataset.pluginCss = STYLE_ID;
 				document.head.appendChild(tag);
 			}
@@ -56,15 +56,15 @@ window.__ModuleLoader__.load({
 		// ── locale ─────────────────────────────────────────────────────────
 		const NS = "dshRea";
 		/** Host entry id whose volatile Config this page edits (cordis.patch.yml). */
-		const ENTRY = "rea";
-		const PACKAGE = "dsh-rea";
+		const ENTRY = "rea-folded";
+		const PACKAGE = "dsh-rea-folded";
 		const GHIDRA_RELEASES = "https://github.com/NationalSecurityAgency/ghidra/releases";
 		const MESSAGES = {
 			zh: {
-				summary: "把 REA 逆向分析工具接入 DSH，模型可直接调用 mcp__rea__* 工具。",
+				summary: "把 REA 逆向分析工具折叠成 rea_tools/rea_call 两个原生工具接入 DSH。",
 				checkTitle: "环境检查", checkDesc: "逐项确认 REA 能正常工作。标灰的是可选项。", recheck: "重新检查", checking: "检查中…", checkFailed: "无法读取状态：{e}",
 				reaLabel: "REA 命令行工具", reaOk: "已安装 {v}", reaMissing: "未找到 rea 命令。先全局安装 REA：", reaOld: "版本 {v} 过旧，需要 {min} 或更高。旧版会让 DeepSeek 原生模型每轮报错，请升级：", reaNoVersion: "找到 {p}，但读取不到版本号。请升级到最新版：",
-				toolsLabel: "工具已加载", toolsOk: "已加载 {n} 个 mcp__rea__* 工具", toolsNone: "还没有加载到 REA 工具。REA 安装或升级后，请重启 DSH。", toolsUnknown: "当前 DSH 不提供工具统计；如果对话里能调用 mcp__rea__* 工具即为正常。",
+				toolsLabel: "工具已加载", toolsOk: "已加载 2 个折叠工具（rea_tools / rea_call）", toolsNone: "还没有加载到 REA 工具。REA 安装或升级后，请重启 DSH。", toolsUnknown: "当前 DSH 不提供工具统计；如果对话里能调用 rea_tools / rea_call 即为正常。",
 				ghidraLabel: "Ghidra（可选：原生二进制反编译）", ghidraUnset: "未配置。分析 exe / ELF / Mach-O 等原生程序需要 Ghidra {s}.x；JavaScript / Electron 和 .NET 分析不需要。下载后把安装目录填到下方设置里：", ghidraMissing: "目录不存在：{d}", ghidraBadVersion: "检测到 Ghidra {v}，REA 需要 {s}.x。", ghidraNoVersion: "{d} 不像是 Ghidra 安装目录（缺少 Ghidra/application.properties）。", ghidraOk: "Ghidra {v}（{src}）", srcSettings: "来自下方设置", srcEnv: "来自环境变量 GHIDRA_INSTALL_DIR", download: "下载 Ghidra",
 				javaLabel: "Java（Ghidra 需要）", javaOk: "Java {m}", javaMissing: "未安装 Java。Ghidra 需要 JDK {min} 或更高：", javaOld: "Java {m} 过旧，Ghidra 需要 JDK {min} 或更高：", javaSkip: "只有使用 Ghidra 时才需要。",
 				tryTitle: "试一试", tryDesc: "在对话里直接这样说，模型会调用 REA 工具：",
@@ -76,14 +76,14 @@ window.__ModuleLoader__.load({
 				timeout: "单次工具调用超时（毫秒）", timeoutHint: "反编译大型程序可能需要几分钟，默认 300000（5 分钟）。",
 				overridden: "已修改", reset: "恢复默认", invalidNumber: "请填写数字（至少 10000）。",
 				readOnly: "本部署的设置为只读。", unavailable: "REA 插件当前未启用，暂时无法修改设置。", saveFailed: "保存失败，输入已保留供你修改。", save: "保存", saving: "保存中…",
-				noForm: "当前 DSH 版本不支持在这里编辑设置，请在 profile 的 cordis.patch.yml 里配置 id 为 rea 的条目。",
+				noForm: "当前 DSH 版本不支持在这里编辑设置，请在 profile 的 cordis.patch.yml 里配置 id 为 rea-folded 的条目。",
 				copy: "复制", copied: "已复制"
 			},
 			en: {
-				summary: "Brings the REA reverse-engineering tools into DSH as mcp__rea__* tools.",
+				summary: "Brings the REA reverse-engineering tools into DSH as two folded native tools: rea_tools (browse the catalog) and rea_call (run one).",
 				checkTitle: "Setup check", checkDesc: "Confirms REA can work here. Greyed items are optional.", recheck: "Check again", checking: "Checking…", checkFailed: "Could not read the status: {e}",
 				reaLabel: "REA command-line tool", reaOk: "Installed {v}", reaMissing: "The rea command was not found. Install REA globally:", reaOld: "Version {v} is too old; {min} or newer is required. Older releases make DeepSeek's native model fail every turn. Upgrade:", reaNoVersion: "Found {p} but could not read its version. Upgrade to the latest release:",
-				toolsLabel: "Tools loaded", toolsOk: "{n} mcp__rea__* tools are loaded", toolsNone: "No REA tools are loaded yet. Restart DSH after installing or upgrading REA.", toolsUnknown: "This DSH does not report tool counts; if a chat can call mcp__rea__* tools, it works.",
+				toolsLabel: "Tools loaded", toolsOk: "2 folded tools are loaded (rea_tools / rea_call)", toolsNone: "No REA tools are loaded yet. Restart DSH after installing or upgrading REA.", toolsUnknown: "This DSH does not report tool counts; if a chat can call rea_tools / rea_call, it works.",
 				ghidraLabel: "Ghidra (optional: native binary decompilation)", ghidraUnset: "Not configured. Analyzing native programs (exe / ELF / Mach-O) needs Ghidra {s}.x; JavaScript / Electron and .NET analysis do not. Download it and enter the install directory in the settings below:", ghidraMissing: "Directory not found: {d}", ghidraBadVersion: "Found Ghidra {v}; REA needs {s}.x.", ghidraNoVersion: "{d} does not look like a Ghidra install (no Ghidra/application.properties).", ghidraOk: "Ghidra {v} ({src})", srcSettings: "from the settings below", srcEnv: "from GHIDRA_INSTALL_DIR", download: "Download Ghidra",
 				javaLabel: "Java (needed by Ghidra)", javaOk: "Java {m}", javaMissing: "Java is not installed. Ghidra needs JDK {min} or newer:", javaOld: "Java {m} is too old; Ghidra needs JDK {min} or newer:", javaSkip: "Only needed when you use Ghidra.",
 				tryTitle: "Try it", tryDesc: "Say this in a chat and the model calls the REA tools:",

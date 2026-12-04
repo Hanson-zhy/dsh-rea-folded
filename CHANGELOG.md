@@ -5,53 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0] — 2026-10-16
+## [1.2.0-fold.1] — 2026-12-04
 
-### Added
-
-- **Plugins page** for the bundle: a setup check (REA CLI version, loaded tools, Ghidra, Java) with the
-  reason and a copyable fix command for each problem, example prompts, and settings.
-- Settings `ghidraInstallDir` (passed to REA as `GHIDRA_INSTALL_DIR`) and `toolCallTimeoutMs`
-  (default 300000). They are volatile: saving restarts the REA child with the new values, without
-  restarting the harness.
-- A `rea/status` Remote namespace that the page reads; all probes are local.
+Fork of `dsh-rea@1.2.0`. Everything from upstream 1.2.0 (Plugins-page settings, setup check,
+`rea/status` Remote, cross-platform command detection, Ghidra/Java probes) is kept; the tool surface
+is replaced.
 
 ### Changed
 
-- The bundle row is now `rea` (the dsh-rea host plugin), which mounts `@deepseek-ai/dsh-mcp-client` for
-  `rea --mcp`. Profiles that overrode the old `mcp-rea` row should move the setting to the page or to
-  `- id: rea` (`ghidraInstallDir`).
-- Default tool-call timeout raised from 60 s to 5 minutes for long decompilations.
+- **Tool surface folded.** Instead of mounting `@deepseek-ai/dsh-mcp-client` and registering all 207
+  upstream MCP tools as `mcp__rea__*` (~3.1 MB of schema replayed in every request), the plugin now
+  registers two native tools:
+  - `rea_tools` — category overview + paged catalog, keyword search, or one tool's full parameter schema.
+  - `rea_call` — run one tool by name with an arguments object; oversized results are truncated in the
+    reply and the full text is spilled to a file under `$DSH_HOME/cache/rea-fold` (path in the reply).
+- The REA child process is now driven by a hand-written stdio JSON-RPC client (`rea-client.js`) instead
+  of the official MCP client; `GHIDRA_INSTALL_DIR` from the settings is merged into the child
+  environment and a volatile config change restarts the child.
+- New volatile settings: `pageSize` (default 40, `rea_tools` page length) and `maxResultBytes`
+  (default 65536, truncation threshold for `rea_call` results).
+- Dropped the `@deepseek-ai/dsh-mcp-client` peer dependency.
+- Package renamed to `dsh-rea-folded`; the bundle row id is now `rea-folded`.
+- Client module id, `ENTRY` and `PACKAGE` bindings renamed so the Plugins-page settings still land on
+  the folded row.
 
-## [1.1.0] — 2026-10-16
+### Why
 
-### Changed
+Tool definitions are immutable; context compaction can never shrink the flat catalog. On a 128K-window
+model, 3.1 MB of schema alone exceeds the compaction threshold, so every model switch fails with
+`no safe compaction range`. Folding makes small-window models usable again with no REA capability lost.
 
-- Requires `rea-agents` **6.3.0 or newer**. Older REA releases advertise a tool schema with a `\0` regex
-  escape that DeepSeek's native model rejects (`Invalid schema for function
-  'mcp__rea__capture_process_scenario'`), failing every turn while REA is connected
-  ([morluto/rea#1329](https://github.com/morluto/rea/issues/1329)). Verified with REA 6.5.0: 207 tools, all
-  600 input-schema patterns compile under the Rust `regex` engine.
-- Declares a `@deepseek-ai/dsh-mcp-client` peer range (`>=0.2.0-rc.0 <0.3.0`), so DSH refuses the bundle
-  on a harness whose MCP client config schema may differ instead of loading a row that silently fails.
-- Update instructions use `dsh plugin … add dsh-rea@latest` instead of `npm i -g`; REA updates now say to
-  restart the harness.
+## [1.2.0] — 2026-10-16 (upstream)
 
-### Added
-
-- DSH display metadata: `locale/en.json`, `locale/zh.json`, and `icon.svg` for the Plugins page.
-- Troubleshooting section (schema errors, missing tools, skipped bundle).
-
-## [1.0.0] — 2026-10-14
-
-### Added
-
-- Initial release: configuration-only Cordis bundle that registers the upstream
-  REA (`rea-agents`) MCP server into DeepSeek Harness as `mcp__rea__*` tools.
-- Cross-platform auto-detection via `!!js` expressions: Windows uses
-  `cmd.exe /c rea --mcp`, POSIX uses `rea --mcp` — no manual patch editing
-  needed when switching OS.
-- Uses the canonical `--mcp` stdio-server flag documented in `rea --help`.
-- `failOnStartupError: false` so a missing REA never blocks harness startup.
-- Full bilingual README (English + 简体中文) with install, configure, verify
-  and scope sections.
+History before the fork; see [dushudou/dsh-rea](https://github.com/dushudou/dsh-rea) for the original
+changelog.

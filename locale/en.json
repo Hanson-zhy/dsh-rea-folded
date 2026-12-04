@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "REA reverse engineering",
-    "description": "Adds the REA (Reverse Engineer Anything) MCP server as mcp__rea__* tools: binaries, APKs, JavaScript/Electron, and .NET analysis. Requires rea-agents 6.3+."
+    "description": "REA (Reverse Engineer Anything) as two folded native tools — rea_tools to browse the catalog and fetch a schema, rea_call to run one. Binaries, APKs, JavaScript/Electron, and .NET analysis. Requires rea-agents 6.3+."
   }
 }

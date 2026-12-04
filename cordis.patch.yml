@@ -1,26 +1,21 @@
-# dsh-rea — REA (Reverse Engineer Anything) as native DSH tools
+# dsh-rea-folded — REA as folded native DSH tools, with dsh-rea's plugin page.
 #
-# One row: the dsh-rea host plugin. It mounts the official MCP client
-# (@deepseek-ai/dsh-mcp-client) for the upstream `rea --mcp` stdio server, so
-# the model sees mcp__rea__<tool>, and owns the settings shown on this bundle's
-# page in the Plugins sidebar:
+# One row: the dsh-rea-folded host plugin. It keeps the Plugins-page settings
+# (Ghidra directory, call timeout, setup status) from dsh-rea, but registers
+# `rea_tools` / `rea_call` instead of one tool per upstream MCP tool, so the
+# 207-tool catalog (~3.1 MB of JSON schema) no longer rides in every request.
 #
-#   ghidraInstallDir   Ghidra 12.1.x directory, passed as GHIDRA_INSTALL_DIR
-#   toolCallTimeoutMs  per-call timeout (default 300000)
+# Settings stay volatile: saving them on the Plugins page restarts the REA
+# child with the new environment. To pin them by hand instead, override this
+# row from your profile's own cordis.patch.yml:
 #
-# Both are volatile: saving them on the Plugins page restarts the REA child
-# with the new values. To pin them by hand instead, override this row from
-# your profile's own cordis.patch.yml:
-#
-#   - id: rea
+#   - id: rea-folded
 #     config:
 #       ghidraInstallDir: /Applications/ghidra_12.1.1_PUBLIC
 #
 # Prerequisite: `rea` 6.3.0 or newer on the PATH the harness sees
-# (`npm i -g rea-agents@latest`). The command form is chosen per OS
-# (Windows: cmd.exe /c rea --mcp; POSIX: rea --mcp). A missing REA never
-# blocks harness startup.
+# (`npm i -g rea-agents@latest`). A missing REA never blocks harness startup.
 
 - insert:
-    - id: rea
-      name: dsh-rea
+    - id: rea-folded
+      name: dsh-rea-folded
